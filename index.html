@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIPKON – Sistem Informasi Perusahaan Konstruksi</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<!-- ============================================================
+     LOGIN PAGE
+     ============================================================ -->
+<div id="loginPage" class="login-page">
+  <div class="login-bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-logo">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="10" fill="#E8571A"/>
+          <path d="M8 30L20 10L32 30H8Z" fill="white" opacity="0.9"/>
+          <rect x="15" y="20" width="10" height="10" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <div class="login-brand-name">SIPKON</div>
+        <div class="login-brand-sub">Sistem Informasi Perusahaan Konstruksi</div>
+      </div>
+    </div>
+
+    <h2 class="login-title">Selamat Datang</h2>
+    <p class="login-desc">Masuk ke sistem untuk melanjutkan</p>
+
+    <div id="loginError" class="alert alert-danger hidden"></div>
+
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <div class="input-icon-wrap">
+        <svg class="input-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M10 10a4 4 0 100-8 4 4 0 000 8zm-7 9a7 7 0 1114 0H3z"/></svg>
+        <input type="text" id="loginUsername" class="form-control" placeholder="Masukkan username" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <div class="input-icon-wrap">
+        <svg class="input-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+        <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password" />
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="handleLogin()">Masuk ke Sistem</button>
+
+    <div class="login-demo-info">
+      <div class="demo-title">Akun Demo Tersedia:</div>
+      <div class="demo-accounts">
+        <span onclick="fillDemo('admin','admin123')">admin / admin123</span>
+        <span onclick="fillDemo('pegawai','pegawai123')">pegawai / pegawai123</span>
+        <span onclick="fillDemo('keuangan','keuangan123')">keuangan / keuangan123</span>
+        <span onclick="fillDemo('manajer','manajer123')">manajer / manajer123</span>
+        <span onclick="fillDemo('it','it123')">it / it123</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN APP
+     ============================================================ -->
+<div id="mainApp" class="app-layout hidden">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="10" fill="#E8571A"/>
+          <path d="M8 30L20 10L32 30H8Z" fill="white" opacity="0.9"/>
+          <rect x="15" y="20" width="10" height="10" fill="white"/>
+        </svg>
+        <div>
+          <div class="sidebar-brand">SIPKON</div>
+          <div class="sidebar-brand-sub">Konstruksi</div>
+        </div>
+      </div>
+      <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebarAvatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebarName">Administrator</div>
+        <div class="user-role" id="sidebarRole">Administrator</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <!-- injected by JS based on role -->
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="handleLogout()">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
+        Keluar
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-toggle" onclick="toggleSidebar()">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="topbar-breadcrumb" id="topbarBreadcrumb">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-time" id="topbarTime"></div>
+        <div class="topbar-user">
+          <div class="topbar-avatar" id="topbarAvatar">A</div>
+          <div>
+            <div class="topbar-name" id="topbarName">Administrator</div>
+            <div class="topbar-role" id="topbarRoleBadge">Administrator</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGE VIEWS -->
+    <main class="page-content">
+
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="page active">
+        <div class="page-header">
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle">Ringkasan data perusahaan konstruksi</p>
+        </div>
+        <div class="stats-grid" id="dashboardStats"></div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <h3>Grafik Keuangan</h3>
+              <span class="chart-badge">Bulanan</span>
+            </div>
+            <canvas id="chartKeuangan" height="220"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <h3>Progress Proyek</h3>
+              <span class="chart-badge">Status</span>
+            </div>
+            <canvas id="chartProyek" height="220"></canvas>
+          </div>
+        </div>
+        <div class="dashboard-bottom">
+          <div class="recent-card">
+            <h3 class="recent-title">Proyek Terbaru</h3>
+            <div id="recentProyek"></div>
+          </div>
+          <div class="recent-card">
+            <h3 class="recent-title">Transaksi Terakhir</h3>
+            <div id="recentKeuangan"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MANAJEMEN PEGAWAI -->
+      <section id="page-pegawai" class="page">
+        <div class="page-header">
+          <h1 class="page-title">Manajemen Pegawai</h1>
+          <button class="btn btn-primary" onclick="showModal('modalPegawai')">+ Tambah Pegawai</button>
+        </div>
+        <div class="card">
+          <div class="card-toolbar">
+            <input type="text" class="search-input" placeholder="Cari pegawai..." oninput="filterTable('tablePegawai', this.value)" />
+            <button class="btn btn-outline" onclick="exportExcel('pegawai')">Export Excel</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="tablePegawai">
+              <thead>
+                <tr>
+                  <th>NIP</th><th>Nama</th><th>Jabatan</th><th>No HP</th><th>Alamat</th><th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyPegawai"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MANAJEMEN ABSENSI -->
+      <section id="page-absensi" class="page">
+        <div class="page-header">
+          <h1 class="page-title">Manajemen Absensi</h1>
+          <button class="btn btn-primary" onclick="showModal('modalAbsensi')">+ Input Absensi</button>
+        </div>
+        <div class="card">
+          <div class="card-toolbar">
+            <select class="form-control" id="filterBulanAbsensi" onchange="renderAbsensi()">
+              <option value="">Semua Bulan</option>
+              <option value="01">Januari</option><option value="02">Februari</option>
+              <option value="03">Maret</option><option value="04">April</option>
+              <option value="05">Mei</option><option value="06">Juni</option>
+              <option value="07">Juli</option><option value="08">Agustus</option>
+              <option value="09">September</option><option value="10">Oktober</option>
+              <option value="11">November</option><option value="12">Desember</option>
+            </select>
+            <button class="btn btn-outline" onclick="exportAbsensiPDF()">Export PDF</button>
+            <button class="btn btn-outline" onclick="exportExcel('absensi')">Export Excel</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="tableAbsensi">
+              <thead>
+                <tr><th>Pegawai</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr>
+              </thead>
+              <tbody id="tbodyAbsensi"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MANAJEMEN KEUANGAN -->
+      <section id="page-keuangan" class="page">
+        <div class="page-header">
+          <h1 class="page-title">Manajemen Keuangan</h1>
+          <button class="btn btn-primary" onclick="showModal('modalKeuangan')">+ Input Transaksi</button>
+        </div>
+        <div class="stats-grid" id="keuanganStats"></div>
+        <div class="card">
+          <div class="card-toolbar">
+            <input type="text" class="search-input" placeholder="Cari transaksi..." oninput="filterTable('tableKeuangan', this.value)" />
+            <button class="btn btn-outline" onclick="exportExcel('keuangan')">Export Excel</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="tableKeuangan">
+              <thead>
+                <tr><th>Pegawai</th><th>Gaji</th><th>Dana Bantuan</th><th>Dana Pembangunan</th><th>Tanggal</th><th>Keterangan</th><th>Aksi</th></tr>
+              </thead>
+              <tbody id="tbodyKeuangan"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MANAJEMEN PROYEK -->
+      <section id="page-proyek" class="page">
+        <div class="page-header">
+          <h1 class="page-title">Manajemen Proyek</h1>
+          <button class="btn btn-primary" onclick="showModal('modalProyek')">+ Tambah Proyek</button>
+        </div>
+        <div class="projects-grid" id="proyekGrid"></div>
+      </section>
+
+      <!-- MANAJEMEN BANTUAN PEMERINTAH -->
+      <section id="page-pemerintah" class="page">
+        <div class="page-header">
+          <h1 class="page-title">Manajemen Bantuan Pemerintah</h1>
+          <button class="btn btn-primary" onclick="showModal('modalPemerintah')">+ Input Bantuan</button>
+        </div>
+        <div class="card">
+          <div class="card-toolbar">
+            <input type="text" class="search-input" placeholder="Cari instansi..." oninput="filterTable('tablePemerintah', this.value)" />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="tablePemerintah">
+              <thead>
+                <tr><th>Nama Instansi</th><th>Jenis Bantuan</th><th>Nominal</th><th>Aksi</th></tr>
+              </thead>
+              <tbody id="tbodyPemerintah"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- BACKUP & VALIDASI -->
+      <section id="page-backup" class="page">
+        <div class="page-header">
+          <h1 class="page-title">Backup &amp; Validasi Data</h1>
+        </div>
+        <div class="backup-grid">
+          <div class="card backup-action-card">
+            <div class="backup-icon backup-icon-blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            </div>
+            <h3>Backup Database</h3>
+            <p>Buat salinan seluruh data sistem ke file JSON</p>
+            <button class="btn btn-primary" onclick="doBackup()">Mulai Backup</button>
+          </div>
+          <div class="card backup-action-card">
+            <div class="backup-icon backup-icon-green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            </div>
+            <h3>Restore Database</h3>
+            <p>Pulihkan data dari file backup sebelumnya</p>
+            <input type="file" id="restoreFile" class="hidden" accept=".json" onchange="doRestore(this)" />
+            <button class="btn btn-success" onclick="document.getElementById('restoreFile').click()">Pilih File Restore</button>
+          </div>
+          <div class="card backup-action-card">
+            <div class="backup-icon backup-icon-orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3>Validasi Data</h3>
+            <p>Periksa integritas dan konsistensi seluruh data</p>
+            <button class="btn btn-warning" onclick="doValidasi()">Mulai Validasi</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1.5rem">
+          <h3 style="margin-bottom:1rem;font-weight:600">Log Aktivitas Backup</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Status</th></tr></thead>
+              <tbody id="tbodyBackup"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LAPORAN -->
+      <section id="page-laporan" class="page">
+        <div class="page-header">
+          <h1 class="page-title">Laporan</h1>
+        </div>
+        <div class="laporan-grid">
+          <div class="card laporan-card" onclick="generateLaporan('pegawai')">
+            <div class="laporan-icon laporan-icon-blue">👥</div>
+            <h3>Laporan Pegawai</h3>
+            <p>Data lengkap seluruh pegawai</p>
+            <div class="laporan-actions">
+              <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();exportLaporanPDF('pegawai')">PDF</button>
+              <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();exportExcel('pegawai')">Excel</button>
+            </div>
+          </div>
+          <div class="card laporan-card" onclick="generateLaporan('absensi')">
+            <div class="laporan-icon laporan-icon-green">📋</div>
+            <h3>Laporan Absensi</h3>
+            <p>Rekap kehadiran semua pegawai</p>
+            <div class="laporan-actions">
+              <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();exportLaporanPDF('absensi')">PDF</button>
+              <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();exportExcel('absensi')">Excel</button>
+            </div>
+          </div>
+          <div class="card laporan-card" onclick="generateLaporan('keuangan')">
+            <div class="laporan-icon laporan-icon-orange">💰</div>
+            <h3>Laporan Keuangan</h3>
+            <p>Ringkasan seluruh transaksi keuangan</p>
+            <div class="laporan-actions">
+              <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();exportLaporanPDF('keuangan')">PDF</button>
+              <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();exportExcel('keuangan')">Excel</button>
+            </div>
+          </div>
+          <div class="card laporan-card" onclick="generateLaporan('proyek')">
+            <div class="laporan-icon laporan-icon-purple">🏗️</div>
+            <h3>Laporan Proyek</h3>
+            <p>Status dan progress semua proyek</p>
+            <div class="laporan-actions">
+              <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();exportLaporanPDF('proyek')">PDF</button>
+              <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();exportExcel('proyek')">Excel</button>
+            </div>
+          </div>
+          <div class="card laporan-card" onclick="generateLaporan('bantuan')">
+            <div class="laporan-icon laporan-icon-red">🏛️</div>
+            <h3>Laporan Dana Bantuan</h3>
+            <p>Data bantuan dari pemerintah</p>
+            <div class="laporan-actions">
+              <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();exportLaporanPDF('bantuan')">PDF</button>
+              <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();exportExcel('bantuan')">Excel</button>
+            </div>
+          </div>
+        </div>
+        <div id="laporanPreview" class="card hidden" style="margin-top:1.5rem">
+          <div id="laporanContent"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODALS
+     ============================================================ -->
+
+<!-- Modal Pegawai -->
+<div id="modalPegawai" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalPegawaiTitle">Tambah Pegawai</h3>
+      <button class="modal-close" onclick="hideModal('modalPegawai')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="pegawaiId" />
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">NIP</label>
+          <input type="text" id="pegawaiNip" class="form-control" placeholder="Nomor Induk Pegawai" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap</label>
+          <input type="text" id="pegawaiNama" class="form-control" placeholder="Nama Pegawai" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Jabatan</label>
+          <select id="pegawaiJabatan" class="form-control">
+            <option>Direktur</option><option>Manajer Proyek</option><option>Kepala Teknik</option>
+            <option>Mandor</option><option>Teknisi</option><option>Pekerja Lapangan</option>
+            <option>Staf Administrasi</option><option>Staf Keuangan</option><option>Tim IT</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">No HP</label>
+          <input type="text" id="pegawaiNoHp" class="form-control" placeholder="08xxxxxxxxxx" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Alamat</label>
+        <textarea id="pegawaiAlamat" class="form-control" rows="2" placeholder="Alamat lengkap"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideModal('modalPegawai')">Batal</button>
+      <button class="btn btn-primary" onclick="savePegawai()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Absensi -->
+<div id="modalAbsensi" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Input Absensi</h3>
+      <button class="modal-close" onclick="hideModal('modalAbsensi')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="absensiId" />
+      <div class="form-group">
+        <label class="form-label">Pegawai</label>
+        <select id="absensiPegawai" class="form-control"></select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Tanggal</label>
+          <input type="date" id="absensiTanggal" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status Kehadiran</label>
+          <select id="absensiStatus" class="form-control">
+            <option value="Hadir">Hadir</option>
+            <option value="Izin">Izin</option>
+            <option value="Sakit">Sakit</option>
+            <option value="Alpha">Alpha</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideModal('modalAbsensi')">Batal</button>
+      <button class="btn btn-primary" onclick="saveAbsensi()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Keuangan -->
+<div id="modalKeuangan" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalKeuanganTitle">Input Transaksi</h3>
+      <button class="modal-close" onclick="hideModal('modalKeuangan')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="keuanganId" />
+      <div class="form-group">
+        <label class="form-label">Pegawai</label>
+        <select id="keuanganPegawai" class="form-control"></select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Gaji (Rp)</label>
+          <input type="number" id="keuanganGaji" class="form-control" placeholder="0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dana Bantuan (Rp)</label>
+          <input type="number" id="keuanganDanaBantuan" class="form-control" placeholder="0" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Dana Pembangunan (Rp)</label>
+          <input type="number" id="keuanganDanaPembangunan" class="form-control" placeholder="0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal Transaksi</label>
+          <input type="date" id="keuanganTanggal" class="form-control" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Keterangan</label>
+        <input type="text" id="keuanganKeterangan" class="form-control" placeholder="Keterangan transaksi" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideModal('modalKeuangan')">Batal</button>
+      <button class="btn btn-primary" onclick="saveKeuangan()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Proyek -->
+<div id="modalProyek" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalProyekTitle">Tambah Proyek</h3>
+      <button class="modal-close" onclick="hideModal('modalProyek')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="proyekId" />
+      <div class="form-group">
+        <label class="form-label">Nama Proyek</label>
+        <input type="text" id="proyekNama" class="form-control" placeholder="Nama proyek konstruksi" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select id="proyekStatus" class="form-control">
+            <option value="Perencanaan">Perencanaan</option>
+            <option value="Berjalan">Berjalan</option>
+            <option value="Selesai">Selesai</option>
+            <option value="Ditunda">Ditunda</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Progress (%)</label>
+          <input type="number" id="proyekProgress" class="form-control" min="0" max="100" placeholder="0" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Tanggal Mulai</label>
+          <input type="date" id="proyekMulai" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal Selesai</label>
+          <input type="date" id="proyekSelesai" class="form-control" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nilai Kontrak (Rp)</label>
+        <input type="number" id="proyekNilai" class="form-control" placeholder="0" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideModal('modalProyek')">Batal</button>
+      <button class="btn btn-primary" onclick="saveProyek()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Pemerintah -->
+<div id="modalPemerintah" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalPemerintahTitle">Input Bantuan Pemerintah</h3>
+      <button class="modal-close" onclick="hideModal('modalPemerintah')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="pemerintahId" />
+      <div class="form-group">
+        <label class="form-label">Nama Instansi</label>
+        <input type="text" id="pemerintahInstansi" class="form-control" placeholder="Nama instansi pemerintah" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Jenis Bantuan</label>
+          <select id="pemerintahJenis" class="form-control">
+            <option>Dana Pembangunan</option>
+            <option>Hibah</option>
+            <option>Subsidi</option>
+            <option>Pinjaman</option>
+            <option>Bantuan Teknis</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nominal Bantuan (Rp)</label>
+          <input type="number" id="pemerintahNominal" class="form-control" placeholder="0" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideModal('modalPemerintah')">Batal</button>
+      <button class="btn btn-primary" onclick="savePemerintah()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div id="modalDetail" class="modal-overlay hidden">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="modalDetailTitle">Detail</h3>
+      <button class="modal-close" onclick="hideModal('modalDetail')">✕</button>
+    </div>
+    <div class="modal-body" id="modalDetailBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideModal('modalDetail')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
